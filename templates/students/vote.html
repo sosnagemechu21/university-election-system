@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Vote{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{{ greeting }}, {{ user.full_name|default:user.username }} 👋</h1>
+  {% if not election %}
+    <p>No election has been set up yet.</p>
+  {% elif voted %}
+    <p>✅ You have voted. {% if election.has_ended %}<a href="{% url 'results:results' %}">See the results</a>{% else %}Results appear when voting closes.{% endif %}</p>
+  {% elif election.has_ended %}
+    <p>Voting has closed. <a href="{% url 'results:results' %}">See the results</a></p>
+  {% elif not user.is_verified %}
+    <p>⏳ Your account is waiting for approval. Show your student ID card to the election committee.</p>
+  {% elif not election.is_open %}
+    <p class="countdown" data-end="{{ election.starts_at.isoformat }}" data-label="Voting opens in"></p>
+  {% else %}
+    <p>Pick one nominee. You can vote only once.</p>
+    <p class="countdown" data-end="{{ election.ends_at.isoformat }}" data-label="Voting closes in"></p>
+  {% endif %}
+</section>
+
+<div class="grid">
+  {% for nominee in nominees %}{% include "_nominee.html" %}{% endfor %}
+</div>
+
+{% if can_vote %}
+<dialog id="confirm" class="card">
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="nominee" id="nominee-id">
+    <h2>Vote for <span id="nominee-name"></span>?</h2>
+    <p>You cannot change your vote after this.</p>
+    <button class="btn">Yes, cast my vote</button>
+    <button type="button" class="link" id="cancel">Go back</button>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+{% if not election %}
+  <section class="hero"><h1>No election yet</h1></section>
+{% else %}
+  <section class="hero">
+    <h1>{% if election.has_ended %}The results are in 🎉{% else %}Results are still a secret 🤫{% endif %}</h1>
+    {% if election.is_open %}
+      <p class="countdown" data-end="{{ election.ends_at.isoformat }}" data-label="Winner revealed in"></p>
+    {% endif %}
+    <p><strong>{{ voted }}</strong> of <strong>{{ registered }}</strong> approved students have voted.</p>
+    <div class="bar"><span data-width="{{ turnout }}"></span></div>
+    <p class="muted">Turnout: {{ turnout }}%</p>
+  </section>
+
+  {% if election.has_ended %}
+    {% if winners %}
+      <section class="card winner" data-confetti>
+        <h2>{% if winners|length > 1 %}It's a tie{% else %}Your new president 👑{% endif %}</h2>
+        {% for nominee in winners %}
+          <img class="photo round" src="{{ nominee.photo.url }}" alt="{{ nominee.full_name }}">
+          <h3>{{ nominee.full_name }}</h3>
+          <p>{{ nominee.campus.name }} · {{ nominee.votes }} vote{{ nominee.votes|pluralize }}</p>
+        {% endfor %}
+      </section>
+    {% else %}
+      <p class="card">No votes were cast in this election.</p>
+    {% endif %}
+
+    <section class="card">
+      <h2>All leaders</h2>
+      {% for nominee in ranking %}
+        <div class="row">
+          <span>{{ forloop.counter }}. {{ nominee.full_name }} <small class="muted">{{ nominee.campus.name }}</small></span>
+          <span>{{ nominee.votes }} ({{ nominee.percent }}%)</span>
+          <div class="bar"><span data-width="{{ nominee.percent }}"></span></div>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

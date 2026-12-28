@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<form method="post" class="card form" novalidate>
+  {% csrf_token %}
+  <h1>Join the election 🌻</h1>
+  <p class="muted">Use the same name and ID as on your student card.</p>
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <div class="field">
+      {% if field.name == "program" %}
+        <fieldset><legend>Program</legend>{{ field }}</fieldset>
+      {% else %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      {% endif %}
+      {{ field.errors }}
+    </div>
+  {% endfor %}
+  <button class="btn">Create my account</button>
+  <p class="muted">Already registered? <a href="{% url 'students:login' %}">Log in</a></p>
+</form>
+{% endblock %}

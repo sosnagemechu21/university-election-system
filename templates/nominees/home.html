@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Nominees{% endblock %}
+{% block content %}
+<section class="hero">
+  <img class="float" src="{% static 'img/admas-logo.png' %}" alt="" width="130" height="130">
+  <h1>{% if election %}{{ election.title }}{% else %}Elections are coming soon{% endif %}</h1>
+  <p>Grab a coffee, meet the nominees, and choose your next president.</p>
+  {% if election %}
+    {% if election.is_open %}
+      <p class="countdown" data-end="{{ election.ends_at.isoformat }}" data-label="Voting closes in"></p>
+      <a class="btn" href="{% url 'students:vote' %}">Vote now</a>
+    {% elif election.has_ended %}
+      <a class="btn" href="{% url 'results:results' %}">See the winner</a>
+    {% else %}
+      <p class="countdown" data-end="{{ election.starts_at.isoformat }}" data-label="Voting opens in"></p>
+      <a class="btn" href="{% url 'students:register' %}">Register early</a>
+    {% endif %}
+  {% endif %}
+</section>
+
+{% if election.intro_video %}
+  <video class="intro card" src="{{ election.intro_video.url }}" controls preload="metadata"></video>
+{% endif %}
+
+{% if nominees %}
+  <h2>Meet the nominees</h2>
+  <div class="filters" id="filters">
+    <button type="button" class="chip active" data-filter="all">All campuses</button>
+    {% for nominee in nominees %}
+      <button type="button" class="chip" data-filter="{{ nominee.campus.name }}">{{ nominee.campus.name }}</button>
+    {% endfor %}
+  </div>
+  <div class="grid">
+    {% for nominee in nominees %}{% include "_nominee.html" %}{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

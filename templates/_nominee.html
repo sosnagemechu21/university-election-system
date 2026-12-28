@@ -1,0 +1,19 @@
+<article class="card nominee reveal" data-campus="{{ nominee.campus.name }}">
+  <img class="photo" src="{{ nominee.photo.url }}" alt="{{ nominee.full_name }}">
+  <span class="chip">{{ nominee.campus.name }}</span>
+  <h3>{{ nominee.full_name }}</h3>
+  <p class="muted">{{ nominee.get_program_display }} · {{ nominee.department }}</p>
+  <ul class="qualities">
+    {% for quality in nominee.quality_list %}<li>{{ quality }}</li>{% endfor %}
+  </ul>
+  {% if nominee.message or nominee.video %}
+    <details>
+      <summary>Hear from me</summary>
+      {% if nominee.message %}<p>{{ nominee.message|linebreaksbr }}</p>{% endif %}
+      {% if nominee.video %}<video src="{{ nominee.video.url }}" controls preload="none"></video>{% endif %}
+    </details>
+  {% endif %}
+  {% if can_vote %}
+    <button type="button" class="btn choose" data-id="{{ nominee.pk }}" data-name="{{ nominee.full_name }}">Vote for me</button>
+  {% endif %}
+</article>
